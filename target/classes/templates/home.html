@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMIBAT | Pendamping Kesehatan Keluarga</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-bg">
+  <main class="auth-welcome">
+    <section class="welcome-copy">
+      <a class="brand home-brand" href="/" aria-label="OMIBAT homepage">
+        <span class="logo-mark">O</span>
+        <span>OMIBAT<small>Orang Tua Minum Obat</small></span>
+      </a>
+      <p class="home-eyebrow">PENDAMPING KESEHATAN KELUARGA</p>
+      <h1>Perhatian kecil, dampak besar.</h1>
+      <p>Bantu orang tua mengatur jadwal obat, mengingat kontrol kesehatan, dan mencatat kepatuhan dalam satu tempat.</p>
+      <div class="home-actions">
+        <a class="btn primary" href="/login">Masuk ke akun <span aria-hidden="true">→</span></a>
+        <a class="btn outline" href="/daftar-akun">Buat akun</a>
+      </div>
+      <div class="home-points">
+        <span>✓ Jadwal obat teratur</span>
+        <span>✓ Keluarga tetap terhubung</span>
+      </div>
+    </section>
+    <section class="welcome-visual home-visual" aria-label="Ilustrasi pendampingan minum obat">
+      <div class="care-card">
+        <div class="care-icon">♡</div>
+        <div>
+          <strong>Selalu mendampingi</strong>
+          <span>Perawatan dimulai dari perhatian</span>
+        </div>
+      </div>
+      <div class="medicine-card">
+        <div class="medicine-card-icon">✚</div>
+        <div>
+          <span>Pengingat harian</span>
+          <strong>Jadwal obat keluarga</strong>
+        </div>
+        <span class="medicine-check">✓</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

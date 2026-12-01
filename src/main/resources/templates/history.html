@@ -1,1 +1,102 @@
-<!doctype html><html lang="id" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Riwayat Kepatuhan | OMIBAT</title><link rel="stylesheet" th:href="@{/css/style.css}"></head><body><div class="layout"><div th:replace="~{fragments :: side(${role})}"></div><main class="main"><header><div><small>RIWAYAT</small><h1>Riwayat Kepatuhan</h1><p>Catatan konfirmasi konsumsi obat.</p></div></header><section class="panel"><div class="table-wrap"><table><thead><tr><th th:if="${role == 'CAREGIVER'}">Orang tua</th><th>Tanggal</th><th>Obat</th><th>Dosis</th><th>Jam konfirmasi</th><th>Status</th></tr></thead><tbody><tr th:each="r:${rows}"><td th:if="${role == 'CAREGIVER'}" th:text="${r.nama_ortu}"></td><td th:text="${r.tgl_log}"></td><td th:text="${r.nama_obat}"></td><td th:text="${r.dosis}"></td><td th:text="${r.jam_konfirmasi == null ? '—' : r.jam_konfirmasi}"></td><td><span class="status done" th:text="${r.status_kepatuhan}"></span></td></tr><tr th:if="${#lists.isEmpty(rows)}"><td colspan="6" class="muted">Belum ada riwayat konfirmasi.</td></tr></tbody></table></div></section></main></div></body></html>
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalender &amp; Riwayat Kepatuhan | OMIBAT</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <div class="layout">
+    <div th:replace="~{fragments :: side(${role})}"></div>
+    <main class="main">
+      <header>
+        <div>
+          <small>KEPATUHAN OBAT</small>
+          <h1>Kalender Kepatuhan</h1>
+          <p>Lihat catatan konfirmasi minum obat per hari.</p>
+        </div>
+      </header>
+
+      <div class="alert error" th:if="${calendarError}" th:text="${calendarError}"></div>
+
+      <section class="panel adherence-calendar">
+        <div class="calendar-heading">
+          <div>
+            <h2 th:text="${calendarMonth}">Bulan Tahun</h2>
+            <p th:text="${monthConfirmationCount + ' konfirmasi SELESAI tercatat bulan ini'}"></p>
+          </div>
+          <nav class="calendar-nav" aria-label="Navigasi kalender">
+            <a class="btn outline" th:href="@{/riwayat(bulan=${previousMonth})}" aria-label="Bulan sebelumnya">‹</a>
+            <a class="btn outline" th:href="@{/riwayat}" aria-label="Bulan ini">Hari ini</a>
+            <a class="btn outline" th:href="@{/riwayat(bulan=${nextMonth})}" aria-label="Bulan berikutnya">›</a>
+          </nav>
+        </div>
+
+        <div class="calendar-grid" role="grid" aria-label="Kalender kepatuhan bulanan">
+          <span class="calendar-weekday" role="columnheader">Sen</span>
+          <span class="calendar-weekday" role="columnheader">Sel</span>
+          <span class="calendar-weekday" role="columnheader">Rab</span>
+          <span class="calendar-weekday" role="columnheader">Kam</span>
+          <span class="calendar-weekday" role="columnheader">Jum</span>
+          <span class="calendar-weekday" role="columnheader">Sab</span>
+          <span class="calendar-weekday" role="columnheader">Min</span>
+          <div class="calendar-day"
+               th:each="day : ${calendarDays}"
+               th:classappend="${(!day.currentMonth ? ' outside-month' : '') + (day.today ? ' is-today' : '') + (day.status == 'complete' ? ' has-completion' : '') + (day.status == 'partial' ? ' has-other-records' : '')}"
+               role="gridcell"
+               th:attr="aria-label=${day.accessibleDate + ', ' + (day.total == 0 ? 'belum ada catatan' : day.selesai + ' konfirmasi selesai dari ' + day.total + ' catatan')}">
+            <span class="calendar-date" th:text="${day.number}">1</span>
+            <span class="calendar-count" th:if="${day.total > 0}"
+                  th:text="${day.selesai + '/' + day.total + ' selesai'}">1/1 selesai</span>
+            <span class="calendar-empty-label" th:if="${day.currentMonth and day.total == 0}">—</span>
+          </div>
+        </div>
+
+        <div class="calendar-legend">
+          <span><i class="legend-dot complete"></i>Ada konfirmasi selesai</span>
+          <span><i class="legend-dot partial"></i>Ada catatan lain</span>
+          <span><i class="legend-dot empty"></i>Belum ada catatan</span>
+        </div>
+        <p class="calendar-note">Hari tanpa catatan berarti belum ada konfirmasi yang tercatat di aplikasi; bukan penanda pasti obat terlewat.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Riwayat Konfirmasi</h2>
+            <p>Rincian catatan kepatuhan yang tersimpan.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th th:if="${role == 'CAREGIVER'}">Orang tua</th>
+                <th>Tanggal</th>
+                <th>Obat</th>
+                <th>Dosis</th>
+                <th>Jam konfirmasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r:${rows}">
+                <td th:if="${role == 'CAREGIVER'}" th:text="${r.nama_ortu}"></td>
+                <td th:text="${r.tgl_log}"></td>
+                <td th:text="${r.nama_obat}"></td>
+                <td th:text="${r.dosis}"></td>
+                <td th:text="${r.jam_konfirmasi == null ? '—' : r.jam_konfirmasi}"></td>
+                <td><span class="status done" th:text="${r.status_kepatuhan}"></span></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(rows)}">
+                <td th:attr="colspan=${role == 'CAREGIVER' ? 6 : 5}" class="muted">Belum ada riwayat konfirmasi.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

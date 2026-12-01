@@ -23,7 +23,7 @@ public class AuthController {
 
   @GetMapping("/")
   public String root(HttpSession session) {
-    return logged(session) ? "redirect:/dashboard" : "redirect:/login";
+    return logged(session) ? "redirect:/dashboard" : "home";
   }
 
   @GetMapping("/login")
