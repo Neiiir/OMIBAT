@@ -49,4 +49,32 @@ public class CaregiverQueries {
     }
     return result;
   }
+
+  public List<Map<String, Object>> parentsWithControls(String child) {
+    List<Map<String, Object>> parents = db.queryForList("""
+      SELECT o.nik_ortu,o.nama_ortu,h.hubungan
+      FROM hubungan_keluarga h JOIN orang_tua o ON o.nik_ortu=h.nik_ortu
+      WHERE h.nik_anak=? ORDER BY o.nama_ortu
+      """, child);
+    List<Map<String, Object>> controls = db.queryForList("""
+      SELECT k.nik_ortu,k.id_kontrol,k.dokter_poli,k.tgl_kontrol,f.nama_faskes
+      FROM jadwal_kontrol k JOIN master_faskes f ON f.id_faskes=k.id_faskes
+      JOIN hubungan_keluarga h ON h.nik_ortu=k.nik_ortu
+      WHERE h.nik_anak=? ORDER BY k.nik_ortu,k.tgl_kontrol
+      """, child);
+    Map<String, List<Map<String, Object>>> controlsByParent = new HashMap<>();
+    for (Map<String, Object> control : controls) {
+      String parentNik = (String) control.get("nik_ortu");
+      controlsByParent.computeIfAbsent(parentNik, key -> new ArrayList<>()).add(control);
+    }
+
+    List<Map<String, Object>> result = new ArrayList<>();
+    for (Map<String, Object> parent : parents) {
+      Map<String, Object> parentWithControls = new LinkedHashMap<>(parent);
+      String parentNik = (String) parent.get("nik_ortu");
+      parentWithControls.put("controls", controlsByParent.getOrDefault(parentNik, List.of()));
+      result.add(parentWithControls);
+    }
+    return result;
+  }
 }

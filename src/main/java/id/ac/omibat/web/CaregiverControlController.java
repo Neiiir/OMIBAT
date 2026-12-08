@@ -31,13 +31,7 @@ public class CaregiverControlController {
     model.addAttribute("parents", caregiverQueries.connectedParents(nik(session)));
     model.addAttribute("facilities", db.queryForList(
       "SELECT id_faskes,nama_faskes,tipe_faskes FROM master_faskes ORDER BY nama_faskes"));
-    model.addAttribute("rows", db.queryForList("""
-      SELECT k.id_kontrol,k.nik_ortu,o.nama_ortu,k.dokter_poli,k.tgl_kontrol,f.nama_faskes
-      FROM jadwal_kontrol k JOIN orang_tua o ON o.nik_ortu=k.nik_ortu
-      JOIN master_faskes f ON f.id_faskes=k.id_faskes
-      JOIN hubungan_keluarga h ON h.nik_ortu=k.nik_ortu
-      WHERE h.nik_anak=? ORDER BY k.tgl_kontrol
-      """, nik(session)));
+    model.addAttribute("parentControls", caregiverQueries.parentsWithControls(nik(session)));
     return "caregiver-controls";
   }
 
