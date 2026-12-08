@@ -132,6 +132,31 @@ h2 {
 h3 { font: 700 15px Manrope, sans-serif; margin-bottom: 6px; }
 header p, .muted { color: var(--muted); }
 header p { margin-bottom: 0; }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dashboard-clock {
+  min-width: 116px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  text-align: center;
+}
+.dashboard-clock span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.dashboard-clock time {
+  display: block;
+  color: var(--navy);
+  font: 800 16px Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
 .welcome {
   position: relative;
   overflow: hidden;
@@ -576,7 +601,8 @@ input:focus, select:focus {
 .calendar-date { font-size: 13px; font-weight: 700; }
 .calendar-day.is-today { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
 .calendar-day.has-completion { background: #edf8f2; border-color: #c8e8d6; color: #176c49; }
-.calendar-day.has-other-records { background: #fff7e8; border-color: #f0dfb8; color: #8a641a; }
+.calendar-day.has-partial { background: #fff7e8; border-color: #f0dfb8; color: #8a641a; }
+.calendar-day.has-missed { background: #fff0f0; border-color: #f2caca; color: #a52c2c; }
 .calendar-day.outside-month { background: #f8fafc; border-color: transparent; color: #aab5c1; }
 .calendar-count {
   max-width: 100%;
@@ -601,6 +627,7 @@ input:focus, select:focus {
 .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
 .legend-dot.complete { background: #4aa979; }
 .legend-dot.partial { background: #d3a33d; }
+.legend-dot.missed { background: #d94b4b; }
 .legend-dot.empty { background: #cbd4de; }
 .calendar-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 @media (max-width: 900px) {
@@ -624,6 +651,8 @@ input:focus, select:focus {
   .side-foot { display: none; }
   .main { margin: 0; padding: 22px 15px; }
   header { align-items: flex-start; }
+  .header-actions { align-items: flex-start; flex-direction: column; }
+  .dashboard-clock { min-width: 0; }
   .stats, .stats .stat:last-child { grid-template-columns: 1fr; grid-column: auto; }
   .stats { display: grid; }
   .form-grid { grid-template-columns: 1fr; }

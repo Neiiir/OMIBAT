@@ -6,7 +6,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.List;
 import java.util.Map;
 
 import static id.ac.omibat.web.SessionSupport.*;
@@ -14,8 +13,12 @@ import static id.ac.omibat.web.SessionSupport.*;
 @Controller
 public class DashboardController {
   private final JdbcTemplate db;
+  private final CaregiverQueries caregiverQueries;
 
-  public DashboardController(JdbcTemplate db) { this.db = db; }
+  public DashboardController(JdbcTemplate db, CaregiverQueries caregiverQueries) {
+    this.db = db;
+    this.caregiverQueries = caregiverQueries;
+  }
 
   @GetMapping("/dashboard")
   public String dashboard(HttpSession session, Model model) {
@@ -25,11 +28,7 @@ public class DashboardController {
     model.addAttribute("role", userRole);
     model.addAttribute("nik", userNik);
     if ("CAREGIVER".equals(userRole)) {
-      List<Map<String,Object>> parents = db.queryForList("""
-        SELECT o.nik_ortu,o.nama_ortu,h.hubungan
-        FROM hubungan_keluarga h JOIN orang_tua o ON o.nik_ortu=h.nik_ortu
-        WHERE h.nik_anak=? ORDER BY o.nama_ortu
-        """, userNik);
+      var parents = caregiverQueries.parentsWithSchedules(userNik);
       model.addAttribute("parents", parents);
       model.addAttribute("scheduleCount", db.queryForObject("""
         SELECT count(*) FROM jadwal_obat j JOIN hubungan_keluarga h ON h.nik_ortu=j.nik_ortu
@@ -39,13 +38,6 @@ public class DashboardController {
         SELECT count(*) FROM jadwal_kontrol k JOIN hubungan_keluarga h ON h.nik_ortu=k.nik_ortu
         WHERE h.nik_anak=? AND k.tgl_kontrol >= CURRENT_DATE
         """, Integer.class, userNik));
-      model.addAttribute("today", db.queryForList("""
-        SELECT o.nama_ortu, ob.nama_obat, j.dosis, j.jam_jadwal
-        FROM jadwal_obat j JOIN orang_tua o ON o.nik_ortu=j.nik_ortu
-        JOIN master_obat ob ON ob.id_obat=j.id_obat
-        JOIN hubungan_keluarga h ON h.nik_ortu=j.nik_ortu
-        WHERE h.nik_anak=? ORDER BY j.jam_jadwal
-        """, userNik));
       return "caregiver-dashboard";
     }
 

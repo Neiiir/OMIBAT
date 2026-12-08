@@ -29,13 +29,7 @@ public class CaregiverScheduleController {
   public String caregiverSchedule(HttpSession session, Model model) {
     String redirect = deny(session, "CAREGIVER");
     if (redirect != null) return redirect;
-    model.addAttribute("rows", db.queryForList("""
-      SELECT j.id_jadwal,o.nama_ortu,j.nik_ortu,ob.nama_obat,ob.satuan,j.dosis,j.frekuensi,j.aturan_minum,j.jam_jadwal
-      FROM jadwal_obat j JOIN orang_tua o ON o.nik_ortu=j.nik_ortu
-      JOIN master_obat ob ON ob.id_obat=j.id_obat
-      JOIN hubungan_keluarga h ON h.nik_ortu=j.nik_ortu
-      WHERE h.nik_anak=? ORDER BY o.nama_ortu,j.jam_jadwal
-      """, nik(session)));
+    model.addAttribute("parentSchedules", caregiverQueries.parentsWithSchedules(nik(session)));
     model.addAttribute("parents", caregiverQueries.connectedParents(nik(session)));
     model.addAttribute("medicines", db.queryForList("SELECT id_obat,nama_obat,satuan FROM master_obat ORDER BY nama_obat"));
     return "caregiver-schedule";

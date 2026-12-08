@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kalender &amp; Riwayat Kepatuhan | OMIBAT</title>
-  <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+  <link rel="stylesheet" th:href="@{/css/style.css(v=4)}">
 </head>
 <body>
   <div class="layout">
@@ -43,25 +43,26 @@
           <span class="calendar-weekday" role="columnheader">Min</span>
           <div class="calendar-day"
                th:each="day : ${calendarDays}"
-               th:classappend="${(!day.currentMonth ? ' outside-month' : '') + (day.today ? ' is-today' : '') + (day.status == 'complete' ? ' has-completion' : '') + (day.status == 'partial' ? ' has-other-records' : '')}"
+               th:classappend="${(!day.currentMonth ? ' outside-month' : '') + (day.today ? ' is-today' : '') + (day.status == 'complete' ? ' has-completion' : '') + (day.status == 'partial' ? ' has-partial' : '') + (day.status == 'missed' ? ' has-missed' : '')}"
                role="gridcell"
-               th:attr="aria-label=${day.accessibleDate + ', ' + (day.total == 0 ? 'belum ada catatan' : day.selesai + ' konfirmasi selesai dari ' + day.total + ' catatan')}">
+               th:attr="aria-label=${day.accessibleDate + ', ' + (day.status == 'complete' ? 'semua obat sudah diminum' : day.status == 'partial' ? 'sebagian obat sudah diminum atau terlewat' : day.status == 'missed' ? 'semua obat terlewat' : 'belum ada obat yang waktunya tiba') + (day.total > 0 ? ', ' + day.selesai + ' dari ' + day.total + ' obat diminum' : '')}">
             <span class="calendar-date" th:text="${day.number}">1</span>
             <span class="calendar-count" th:if="${day.total > 0}"
-                  th:text="${day.selesai + '/' + day.total + ' selesai'}">1/1 selesai</span>
-            <span class="calendar-empty-label" th:if="${day.currentMonth and day.total == 0}">—</span>
+                  th:text="${day.selesai + '/' + day.total + ' diminum'}">1/1 diminum</span>
+            <span class="calendar-empty-label" th:if="${day.total == 0}">—</span>
           </div>
         </div>
 
         <div class="calendar-legend">
-          <span><i class="legend-dot complete"></i>Ada konfirmasi selesai</span>
-          <span><i class="legend-dot partial"></i>Ada catatan lain</span>
-          <span><i class="legend-dot empty"></i>Belum ada catatan</span>
+          <span><i class="legend-dot complete"></i>Semua obat diminum</span>
+          <span><i class="legend-dot partial"></i>Sebagian obat diminum</span>
+          <span><i class="legend-dot missed"></i>Semua obat terlewat</span>
+          <span><i class="legend-dot empty"></i>Belum waktunya / tidak ada jadwal</span>
         </div>
-        <p class="calendar-note">Hari tanpa catatan berarti belum ada konfirmasi yang tercatat di aplikasi; bukan penanda pasti obat terlewat.</p>
+        <p class="calendar-note">Obat hari ini baru dihitung terlewat setelah waktu jadwalnya lewat. Hari mendatang tidak diberi status.</p>
       </section>
 
-      <section class="panel">
+      <section class="panel" th:if="${role == 'ORANG_TUA'}">
         <div class="section-title">
           <div>
             <h2>Riwayat Konfirmasi</h2>
@@ -95,6 +96,43 @@
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="panel" th:if="${role == 'CAREGIVER'}" th:each="parentHistory : ${parentHistories}">
+        <div class="section-title">
+          <div>
+            <h2 th:text="${'Riwayat Konfirmasi — ' + parentHistory.nama_ortu}">Riwayat Konfirmasi</h2>
+            <p>Catatan obat untuk orang tua ini.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Obat</th>
+                <th>Dosis</th>
+                <th>Jam konfirmasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${parentHistory.rows}">
+                <td th:text="${r.tgl_log}"></td>
+                <td th:text="${r.nama_obat}"></td>
+                <td th:text="${r.dosis}"></td>
+                <td th:text="${r.jam_konfirmasi == null ? '—' : r.jam_konfirmasi}"></td>
+                <td><span class="status done" th:text="${r.status_kepatuhan}"></span></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(parentHistory.rows)}">
+                <td colspan="5" class="muted">Belum ada riwayat konfirmasi untuk orang tua ini.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel" th:if="${role == 'CAREGIVER' and #lists.isEmpty(parentHistories)}">
+        <p class="muted">Belum ada orang tua yang terhubung.</p>
       </section>
     </main>
   </div>
